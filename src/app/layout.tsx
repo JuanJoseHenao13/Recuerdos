@@ -5,6 +5,8 @@ import './globals.css'
 import { Providers } from './providers'
 import GlobalNav from '@/components/layout/GlobalNav'
 import { ThemeProvider } from '@/contexts/ThemeContext'
+import { NotificationProvider } from '@/contexts/NotificationContext'
+import { ToastContainer } from '@/components/ui/Toast'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -20,14 +22,21 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={`${inter.className} transition-colors duration-300`}>
+      <body className={`${inter.className} bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300`}>
         <Providers>
           <ThemeProvider>
-            {/* Navegación Global en todas las páginas */}
-            <GlobalNav />
-            
-            {/* Contenido principal */}
-            {children}
+            <NotificationProvider>
+              {/* Navegación Global */}
+              <GlobalNav />
+              
+              {/* Contenido principal */}
+              <main>
+                {children}
+              </main>
+              
+              {/* Contenedor de notificaciones */}
+              <ToastContainer />
+            </NotificationProvider>
           </ThemeProvider>
         </Providers>
       </body>

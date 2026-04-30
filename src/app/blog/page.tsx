@@ -1,91 +1,62 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { ArrowRight, Calendar, Clock, User, Heart, MessageCircle, Share2, Search, Filter, Star } from 'lucide-react'
 import Link from 'next/link'
 
-export default function BlogPage() {
-  const posts = [
-    {
-      id: 1,
-      title: "El Arte de Restaurar Cerámica: Técnicas Milenarias",
-      excerpt: "Descubre cómo las técnicas antiguas se combinan con la tecnología moderna para devolver la vida a piezas históricas.",
-      author: "María González",
-      date: "15 de Marzo, 2026",
-      readTime: "8 min",
-      category: "Técnicas",
-      image: "gradient-1",
-      likes: 234,
-      comments: 45,
-      gradient: "from-purple-400 to-pink-500"
-    },
-    {
-      id: 2,
-      title: "5 Tips para Cuidar tus Piezas Cerámicas",
-      excerpt: "Aprende los secretos para mantener tus obras de cerámica en perfectas condiciones por generaciones.",
-      author: "Carlos Rodríguez",
-      date: "10 de Marzo, 2026",
-      readTime: "5 min",
-      category: "Consejos",
-      image: "gradient-2",
-      likes: 189,
-      comments: 32,
-      gradient: "from-blue-400 to-cyan-500"
-    },
-    {
-      id: 3,
-      title: "La Historia Detrás de Cada Pieza",
-      excerpt: "Cada objeto cerámico cuenta una historia única. Conoce algunas de las historias más emotivas que hemos restaurado.",
-      author: "Laura Martínez",
-      date: "5 de Marzo, 2026",
-      readTime: "12 min",
-      category: "Historias",
-      image: "gradient-3",
-      likes: 312,
-      comments: 67,
-      gradient: "from-pink-400 to-rose-500"
-    },
-    {
-      id: 4,
-      title: "Tendencias 2026: Cerámica Moderna",
-      excerpt: "Explora las últimas tendencias en diseño cerámico y cómo estamos incorporándolas en nuestras obras.",
-      author: "Diego Herrera",
-      date: "28 de Febrero, 2026",
-      readTime: "6 min",
-      category: "Tendencias",
-      image: "gradient-4",
-      likes: 278,
-      comments: 41,
-      gradient: "from-orange-400 to-red-500"
-    },
-    {
-      id: 5,
-      title: "El Proceso Creativo: De la Idea a la Obra",
-      excerpt: "Un recorrido completo por nuestro proceso creativo, desde el concepto inicial hasta la pieza final.",
-      author: "María González",
-      date: "20 de Febrero, 2026",
-      readTime: "10 min",
-      category: "Proceso",
-      image: "gradient-5",
-      likes: 423,
-      comments: 89,
-      gradient: "from-green-400 to-emerald-500"
-    },
-    {
-      id: 6,
-      title: "Materiales Premium: La Diferencia está en los Detalles",
-      excerpt: "Conoce los materiales de alta calidad que usamos y por qué hacen la diferencia en cada obra.",
-      author: "Carlos Rodríguez",
-      date: "15 de Febrero, 2026",
-      readTime: "7 min",
-      category: "Materiales",
-      image: "gradient-6",
-      likes: 167,
-      comments: 28,
-      gradient: "from-yellow-400 to-amber-500"
-    }
-  ]
+interface BlogPost {
+  id: string
+  title: string
+  excerpt: string
+  content: string
+  imageUrl: string
+  author: {
+    name: string
+    avatar?: string
+  }
+  category: string
+  tags: string[]
+  publishedAt: string
+  readTime: number
+  likes: number
+  comments: number
+  featured?: boolean
+  createdAt: string
+  updatedAt: string
+}
 
-  const categories = ["Todas", "Técnicas", "Consejos", "Historias", "Tendencias", "Proceso", "Materiales"]
+export default function BlogPage() {
+  const [posts, setPosts] = useState<BlogPost[]>([])
+  const [loading, setLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+
+  useEffect(() => {
+    fetchBlogPosts()
+  }, [])
+
+  const fetchBlogPosts = async () => {
+    try {
+      const response = await fetch('/api/blog')
+      const data = await response.json()
+      if (data.success && data.data && Array.isArray(data.data)) {
+        setPosts(data.data)
+      }
+    } catch (error) {
+      console.error('Error fetching blog posts:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const filteredPosts = posts.filter(post => {
+    const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         post.excerpt.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesCategory = !selectedCategory || post.category === selectedCategory
+    return matchesSearch && matchesCategory
+  })
+
+  const categories = [...new Set(posts.map(post => post.category))]
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
@@ -175,7 +146,15 @@ export default function BlogPage() {
               >
                 {/* Image */}
                 <div className="relative aspect-video overflow-hidden">
-                  <div className={`absolute inset-0 bg-gradient-to-br ${post.gradient}`}></div>
+                  {post.imageUrl ? (
+                    <img 
+                      src={post.imageUrl} 
+                      alt={post.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-pink-500"></div>
+                  )}
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-300"></div>
                   
                   {/* Category Badge */}
@@ -192,15 +171,15 @@ export default function BlogPage() {
                   <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
                     <div className="flex items-center gap-1">
                       <User className="w-4 h-4" />
-                      <span>{post.author}</span>
+                      <span>{post.author.name}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
-                      <span>{post.date}</span>
+                      <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      <span>{post.readTime}</span>
+                      <span>{post.readTime} min</span>
                     </div>
                   </div>
 

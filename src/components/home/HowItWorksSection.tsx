@@ -101,25 +101,13 @@ export default function HowItWorksSection() {
                     ))}
                   </div>
 
-                  {/* CTA */}
-                  <button className={`inline-flex items-center gap-2 text-transparent bg-gradient-to-r ${step.gradient} bg-clip-text font-semibold hover:gap-3 transition-all duration-300`}>
-                    <span>Ver detalles</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
+                                  </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Bottom CTA */}
-        <div className="text-center mt-16">
-          <div className="inline-flex items-center gap-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full px-8 py-4 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <span className="font-semibold">¿Listo para empezar?</span>
-            <ArrowRight className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
+              </div>
     </section>
   )
 }

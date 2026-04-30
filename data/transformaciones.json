@@ -1,0 +1,12 @@
+[
+  {
+    "id": "1777512985198",
+    "title": "ejemplo antes1",
+    "description": "ejemplo1",
+    "price": 120,
+    "beforeImage": "/transformaciones/before-1777512976368.jpg",
+    "afterImage": "/transformaciones/after-1777512980608.jpg",
+    "rating": 5,
+    "createdAt": "2026-04-30T01:36:25.198Z"
+  }
+]

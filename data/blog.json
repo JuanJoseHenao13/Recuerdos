@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1777515225817",
+    "title": "prueba",
+    "excerpt": "mira como hicimos esto",
+    "content": "hoal,lalalallalalalalalallala",
+    "imageUrl": "/uploads/images/1777515223557_7qsulu.jpeg",
+    "author": {
+      "name": "yo"
+    },
+    "category": "Consejos",
+    "tags": [
+      "ceramica"
+    ],
+    "publishedAt": "2026-04-30",
+    "readTime": 1,
+    "likes": 0,
+    "comments": 0,
+    "featured": false,
+    "createdAt": "2026-04-30T02:13:45.817Z",
+    "updatedAt": "2026-04-30T02:13:45.817Z"
+  }
+]

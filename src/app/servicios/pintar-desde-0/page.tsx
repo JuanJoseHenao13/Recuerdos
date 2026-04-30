@@ -103,46 +103,7 @@ export default function PintarDesde0Page() {
               </div>
             </div>
             
-            <div className="bg-gradient-to-br from-pink-100 to-purple-100 rounded-3xl p-8">
-              <div className="bg-white rounded-2xl p-6 shadow-lg">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Precios por Tipo de Obra</h3>
-                
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Tazas y Vasos</h4>
-                      <p className="text-gray-600 text-sm">Diseño personalizado completo</p>
-                    </div>
-                    <span className="text-2xl font-bold text-pink-600">$80.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Platos y Bowls</h4>
-                      <p className="text-gray-600 text-sm">Tamaño mediano-grande</p>
-                    </div>
-                    <span className="text-2xl font-bold text-pink-600">$120.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Jarrones Decorativos</h4>
-                      <p className="text-gray-600 text-sm">Altura hasta 30cm</p>
-                    </div>
-                    <span className="text-2xl font-bold text-pink-600">$180.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Obras de Arte</h4>
-                      <p className="text-gray-600 text-sm">Piezas únicas y esculturas</p>
-                    </div>
-                    <span className="text-2xl font-bold text-pink-600">Desde $250.000</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+                      </div>
         </div>
       </section>
 

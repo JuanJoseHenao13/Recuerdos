@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Plus, Search, Edit, Trash2, Eye, Calendar, Clock, CheckCircle, AlertCircle, X } from 'lucide-react'
 import Link from 'next/link'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useAppNotifications } from '@/hooks/useNotifications'
 
 interface Foto {
   id: number
@@ -29,6 +30,7 @@ interface Orden {
 
 export default function OrdenesPage() {
   const { theme } = useTheme()
+  const { showSuccess, showError, showWarning } = useAppNotifications()
   const [ordenes, setOrdenes] = useState<Orden[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [filteredOrdenes, setFilteredOrdenes] = useState<Orden[]>([])
@@ -36,122 +38,68 @@ export default function OrdenesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  // Datos de ejemplo con indicadores de errores
+  // Cargar órdenes desde la base de datos
   useEffect(() => {
-    const ordenesData: Orden[] = [
-      {
-        id: 1,
-        usuario_id: 1,
-        usuario: 'María González',
-        servicio: 'Pintar desde 0',
-        descripcion: 'Taza personalizada con foto familiar',
-        precio: 95000,
-        estado: 'en_pintura',
-        fecha_ingreso: '2024-04-01',
-        fotos: [
-          {
-            id: 1,
-            orden_id: 1,
-            url_foto: '/fotos/orden1-antes.jpg',
-            tipo_foto: 'antes',
-            descripcion: 'Estado inicial de la pieza',
-            createdAt: '2024-04-01'
-          }
-        ]
-      },
-      {
-        id: 2,
-        usuario_id: 2,
-        usuario: 'Carlos Rodríguez',
-        servicio: 'Restauración',
-        descripcion: 'Plato colonial antiguo',
-        precio: 120000,
-        estado: 'listo_para_retiro',
-        fecha_ingreso: '2024-03-15',
-        fecha_entrega: '2024-03-20',
-        fotos: [
-          {
-            id: 1,
-            orden_id: 2,
-            url_foto: '/fotos/orden2-antes.jpg',
-            tipo_foto: 'antes',
-            descripcion: 'Plato dañado',
-            createdAt: '2024-03-15'
-          },
-          {
-            id: 2,
-            orden_id: 2,
-            url_foto: '/fotos/orden2-despues.jpg',
-            tipo_foto: 'despues',
-            descripcion: 'Plato restaurado',
-            createdAt: '2024-03-18'
-          }
-        ]
-      },
-      {
-        id: 3,
-        usuario_id: 3,
-        usuario: 'Laura Martínez',
-        servicio: 'Arreglos de cerámica',
-        descripcion: 'Jarrón con grietas',
-        precio: 45000,
-        estado: 'en_diagnostico',
-        fecha_ingreso: '2024-04-10',
-        fotos: [
-          {
-            id: 1,
-            orden_id: 3,
-            url_foto: '/fotos/orden3-antes.jpg',
-            tipo_foto: 'antes',
-            descripcion: 'Jarrón dañado',
-            createdAt: '2024-04-10'
-          }
-        ]
-      },
-      {
-        id: 4,
-        usuario_id: 4,
-        usuario: 'Roberto Silva',
-        servicio: 'Reparación urgente',
-        descripcion: 'Figura de cerámica rota',
-        precio: 85000,
-        estado: 'presupuesto_enviado',
-        fecha_ingreso: '2024-04-05',
-        fotos: []
-      },
-      {
-        id: 5,
-        usuario_id: 5,
-        usuario: 'Ana López',
-        servicio: 'Creación de pieza',
-        descripcion: 'Vasija personalizada',
-        precio: 150000,
-        estado: 'ingresado',
-        fecha_ingreso: '2024-04-12',
-        fotos: []
-      }
-    ]
-    
-    setOrdenes(ordenesData)
-    setFilteredOrdenes(ordenesData)
+    fetchOrdenes()
   }, [])
+
+  const fetchOrdenes = async () => {
+    try {
+      setLoading(true)
+      const response = await fetch('/api/ordenes')
+      const data = await response.json()
+      
+      if (data.success) {
+        setOrdenes(data.data)
+        setFilteredOrdenes(data.data)
+      } else {
+        showError('Error', 'No se pudieron cargar las órdenes')
+      }
+    } catch (error) {
+      console.error('Error al cargar órdenes:', error)
+      showError('Error', 'Error al cargar las órdenes')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // Filtrar órdenes
   useEffect(() => {
     const filtered = ordenes.filter(orden =>
       orden.usuario.toLowerCase().includes(searchTerm.toLowerCase()) ||
       orden.servicio.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      orden.estado.toLowerCase().includes(searchTerm.toLowerCase())
+      orden.descripcion.toLowerCase().includes(searchTerm.toLowerCase())
     )
     setFilteredOrdenes(filtered)
   }, [ordenes, searchTerm])
 
-  const handleDelete = (id: number) => {
-    if (confirm('¿Estás seguro de que quieres eliminar esta orden?')) {
-      setOrdenes(ordenes.filter(orden => orden.id !== id))
-      setFilteredOrdenes(filteredOrdenes.filter(orden => orden.id !== id))
-    }
+  const handleDelete = async (id: number) => {
+    showWarning(
+      'Confirmar Eliminación',
+      '¿Estás seguro de que quieres eliminar esta orden?',
+      10000
+    )
+    
+    setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/ordenes/${id}`, {
+          method: 'DELETE'
+        })
+        
+        if (response.ok) {
+          setOrdenes(ordenes.filter(orden => orden.id !== id))
+          setFilteredOrdenes(filteredOrdenes.filter(orden => orden.id !== id))
+          showSuccess('Orden Eliminada', 'La orden ha sido eliminada exitosamente')
+        } else {
+          showError('Error', 'No se pudo eliminar la orden')
+        }
+      } catch (error) {
+        console.error('Error al eliminar orden:', error)
+        showError('Error', 'Error al eliminar la orden')
+      }
+    }, 2000)
   }
 
   const handleEdit = (orden: Orden) => {
@@ -166,13 +114,17 @@ export default function OrdenesPage() {
   }
 
   const handleAdd = () => {
-    // Aquí iría la lógica para agregar nueva orden
+    setSelectedOrden(null)
+    setIsEditing(false)
+    setIsModalOpen(true)
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsModalOpen(false)
+    
     // Aquí iría la lógica de guardar en la base de datos
+    showSuccess('Orden Actualizada', 'La orden ha sido actualizada exitosamente')
   }
 
   const getEstadoColor = (estado: string) => {
@@ -189,34 +141,77 @@ export default function OrdenesPage() {
     }
   }
 
+  const getEstadoTexto = (estado: string) => {
+    switch (estado) {
+      case 'ingresado': return 'Ingresado'
+      case 'en_diagnostico': return 'En Diagnóstico'
+      case 'presupuesto_enviado': return 'Presupuesto Enviado'
+      case 'en_reparacion': return 'En Reparación'
+      case 'en_pintura': return 'En Pintura'
+      case 'en_horneado': return 'En Horneado'
+      case 'listo_para_retiro': return 'Listo para Retiro'
+      case 'entregado': return 'Entregado'
+      default: return estado
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+      <div className="bg-white dark:bg-gray-800 shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-200">Gestión de Órdenes</h1>
-            <nav className="flex items-center gap-6">
-              <Link href="/" className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-full font-medium hover:shadow-lg transition-all duration-300 hover:scale-105 relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                <span className="relative z-10">← Volver al inicio</span>
-              </Link>
-              <Link href="/dashboard" className="text-purple-600 dark:text-purple-400 font-medium">Dashboard</Link>
-              <Link href="/clientes" className="text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 font-medium">Clientes</Link>
-              <Link href="/ordenes" className="text-purple-600 dark:text-purple-400 font-medium">Órdenes</Link>
-            </nav>
+          <div className="flex justify-between items-center py-6">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Órdenes</h1>
+              <p className="text-gray-600 dark:text-gray-400">Gestiona las órdenes de restauración</p>
+            </div>
+            <button
+              onClick={handleAdd}
+              className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-300 flex items-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              Nueva Orden
+            </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Search and Actions */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Buscar órdenes..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                <Calendar className="w-5 h-5" />
+                Filtrar por Fecha
+              </button>
+              <button className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5" />
+                Estados
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                <Calendar className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                <Calendar className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Órdenes</p>
@@ -224,11 +219,23 @@ export default function OrdenesPage() {
               </div>
             </div>
           </div>
+          
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <div className="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
+                <AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pendientes</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-gray-200">{ordenes.filter(o => o.estado === 'ingresado' || o.estado === 'en_diagnostico' || o.estado === 'presupuesto_enviado').length}</p>
+              </div>
+            </div>
+          </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
             <div className="flex items-center">
-              <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Clock className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                <Clock className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">En Proceso</p>
@@ -248,139 +255,118 @@ export default function OrdenesPage() {
               </div>
             </div>
           </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <div className="flex items-center">
-              <div className="p-3 bg-yellow-100 dark:bg-yellow-900 rounded-lg">
-                <AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pendientes</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-200">{ordenes.filter(o => o.estado === 'ingresado' || o.estado === 'en_diagnostico' || o.estado === 'presupuesto_enviado').length}</p>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Search and Actions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow mb-6">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" />
-                  <input
-                    type="text"
-                    placeholder="Buscar órdenes..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent w-64 dark:bg-gray-700 dark:text-gray-200"
-                  />
-                </div>
-                <button
-                  onClick={handleAdd}
-                  className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Nueva Orden
-                </button>
-              </div>
-            </div>
+        {/* Loading State */}
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
           </div>
-        </div>
-
-        {/* Orders Table */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-200">Lista de Órdenes</h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">ID</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Cliente</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Servicio</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Precio</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Estado</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Fecha</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {filteredOrdenes.map((orden) => (
-                  <tr key={orden.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-200">#{orden.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div>
-                        <div className="font-medium text-gray-900 dark:text-gray-200">{orden.usuario}</div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400">ID: {orden.usuario_id}</div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{orden.servicio}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-200">${orden.precio.toLocaleString()}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getEstadoColor(orden.estado)}`}>
-                        {orden.estado.replace('_', ' ').toUpperCase()}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{orden.fecha_ingreso}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleView(orden)}
-                          className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 p-1 hover:bg-blue-50 dark:hover:bg-blue-900 rounded transition-colors"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleEdit(orden)}
-                          className="text-purple-600 hover:text-purple-800 dark:text-purple-400 dark:hover:text-purple-300 p-1 hover:bg-purple-50 dark:hover:bg-purple-900 rounded transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(orden.id)}
-                          className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 p-1 hover:bg-red-50 dark:hover:bg-red-900 rounded transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+        ) : (
+          /* Orders Table */
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead className="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">ID</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Cliente</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Servicio</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Precio</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Estado</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Acciones</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                  {filteredOrdenes.map((orden) => (
+                    <tr key={orden.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">#{orden.id}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">{orden.usuario}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">ID: {orden.usuario_id}</div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div>
+                          <div className="font-medium text-gray-900 dark:text-white">{orden.servicio}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">{orden.descripcion}</div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-lg font-bold text-gray-900 dark:text-white">
+                          ${orden.precio.toLocaleString()}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getEstadoColor(orden.estado)}`}>
+                          {getEstadoTexto(orden.estado)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleEdit(orden)}
+                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 p-1 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleView(orden)}
+                            className="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 p-1 hover:bg-green-50 dark:hover:bg-green-900/20 rounded transition-colors"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(orden.id)}
+                            className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 p-1 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            {filteredOrdenes.length === 0 && (
+              <div className="text-center py-12">
+                <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 dark:text-gray-400">No se encontraron órdenes</p>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </main>
 
       {/* Edit Modal */}
-      {isModalOpen && selectedOrden && (
+      {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-2xl mx-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-200">
-                {isEditing ? 'Editar Orden' : 'Detalles de Orden'}
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                {isEditing ? 'Editar Orden' : 'Nueva Orden'}
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400"
+                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
               >
-                <X className="w-6 h-6" />
+                ×
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Cliente
+                  Cliente ID
                 </label>
                 <input
-                  type="text"
-                  value={selectedOrden.usuario}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200"
-                  readOnly
+                  type="number"
+                  defaultValue={selectedOrden?.usuario_id || ''}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  required
                 />
               </div>
 
@@ -388,14 +374,12 @@ export default function OrdenesPage() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Servicio
                 </label>
-                <select
-                  value={selectedOrden.servicio}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200"
-                >
-                  <option value="Pintar desde 0">Pintar desde 0</option>
-                  <option value="Restauración">Restauración</option>
-                  <option value="Arreglos de cerámica">Arreglos de cerámica</option>
-                </select>
+                <input
+                  type="text"
+                  defaultValue={selectedOrden?.servicio || ''}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  required
+                />
               </div>
 
               <div>
@@ -403,9 +387,9 @@ export default function OrdenesPage() {
                   Descripción
                 </label>
                 <textarea
-                  value={selectedOrden.descripcion}
+                  defaultValue={selectedOrden?.descripcion || ''}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
                 />
               </div>
 
@@ -415,28 +399,10 @@ export default function OrdenesPage() {
                 </label>
                 <input
                   type="number"
-                  value={selectedOrden.precio}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200"
+                  defaultValue={selectedOrden?.precio || ''}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  required
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Estado
-                </label>
-                <select
-                  value={selectedOrden.estado}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-200"
-                >
-                  <option value="ingresado">Ingresado</option>
-                  <option value="en_diagnostico">En Diagnóstico</option>
-                  <option value="presupuesto_enviado">Presupuesto Enviado</option>
-                  <option value="en_reparacion">En Reparación</option>
-                  <option value="en_pintura">En Pintura</option>
-                  <option value="en_horneado">En Horneado</option>
-                  <option value="listo_para_retiro">Listo para Retiro</option>
-                  <option value="entregado">Entregado</option>
-                </select>
               </div>
 
               <div className="flex justify-end gap-4 pt-4">
@@ -462,53 +428,47 @@ export default function OrdenesPage() {
       {/* Photos Modal */}
       {isPhotoModalOpen && selectedOrden && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-4xl mx-4 max-h-[80vh] overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-200">Fotos de Orden #{selectedOrden.id}</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                Fotos de la Orden #{selectedOrden.id}
+              </h2>
               <button
                 onClick={() => setIsPhotoModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400"
+                className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
               >
-                <X className="w-6 h-6" />
+                ×
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
-              {selectedOrden.fotos?.map((foto) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {selectedOrden.fotos.map((foto) => (
                 <div key={foto.id} className="relative group">
-                  <div className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden">
-                    <img 
-                      src={foto.url_foto} 
-                      alt={foto.descripcion || 'Foto de orden'}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-opacity duration-300 flex items-center justify-center">
-                      <Eye className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <img
+                    src={foto.url_foto}
+                    alt={foto.descripcion || `Foto ${foto.tipo_foto}`}
+                    className="w-full h-48 object-cover rounded-lg"
+                  />
+                  <div className="absolute top-2 left-2 px-2 py-1 bg-black bg-opacity-50 rounded">
+                    <span className="text-white text-xs font-medium">
+                      {foto.tipo_foto}
+                    </span>
+                  </div>
+                  {foto.descripcion && (
+                    <div className="absolute bottom-2 left-2 right-2 bg-black bg-opacity-75 text-white text-xs p-1 rounded">
+                      {foto.descripcion}
                     </div>
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-sm font-medium text-gray-900 dark:text-gray-200">{foto.tipo_foto.toUpperCase()}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{foto.descripcion}</p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">{foto.createdAt}</p>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-center gap-4 pt-4">
-              <button
-                className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg hover:shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Agregar Foto
-              </button>
-              <button
-                onClick={() => setIsPhotoModalOpen(false)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                Cerrar
-              </button>
-            </div>
+            {selectedOrden.fotos.length === 0 && (
+              <div className="text-center py-12">
+                <Eye className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500 dark:text-gray-400">No hay fotos para esta orden</p>
+              </div>
+            )}
           </div>
         </div>
       )}

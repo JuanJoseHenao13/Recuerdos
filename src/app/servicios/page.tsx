@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 export default function ServiciosPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100">
       {/* Hero Section */}
       <section className="relative py-20 px-4 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 overflow-hidden">
         <div className="absolute inset-0">
@@ -90,8 +90,7 @@ export default function ServiciosPage() {
                 
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <span className="text-3xl font-bold text-gray-900">Desde</span>
-                    <span className="text-3xl font-bold text-pink-600 ml-2">$80.000</span>
+                    <span className="text-3xl font-bold text-gray-900">Servicio Premium</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
@@ -145,8 +144,7 @@ export default function ServiciosPage() {
                 
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <span className="text-3xl font-bold text-gray-900">Desde</span>
-                    <span className="text-3xl font-bold text-blue-600 ml-2">$45.000</span>
+                    <span className="text-3xl font-bold text-gray-900">Servicio Profesional</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
@@ -200,8 +198,7 @@ export default function ServiciosPage() {
                 
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <span className="text-3xl font-bold text-gray-900">Desde</span>
-                    <span className="text-3xl font-bold text-orange-600 ml-2">$25.000</span>
+                    <span className="text-3xl font-bold text-gray-900">Servicio Express</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (

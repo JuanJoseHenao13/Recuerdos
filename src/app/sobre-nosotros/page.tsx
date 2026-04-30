@@ -55,7 +55,7 @@ export default function SobreNosotrosPage() {
           
           <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
             Somos más que un taller de cerámica. Somos guardianes de tus recuerdos, 
-            artistas que transforman barro en emociones, y artesanos dedicados a preservar 
+            artistas que transforman y guardan emociones, y artesanos dedicados a preservar 
             lo que más valoras.
           </p>
           

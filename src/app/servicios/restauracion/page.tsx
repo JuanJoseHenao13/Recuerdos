@@ -1,9 +1,42 @@
 'use client'
 
-import { ArrowRight, Wrench, CheckCircle, Star, Clock, Shield, Sparkles, Award, Camera } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { ArrowRight, Wrench, Hammer, CheckCircle, Star, Shield, Clock, Image, Zap, Award, Camera } from 'lucide-react'
 import Link from 'next/link'
 
+interface Transformacion {
+  id: string
+  title: string
+  description: string
+  price: number
+  beforeImage: string
+  afterImage: string
+  rating: number
+}
+
 export default function RestauracionPage() {
+  const [transformaciones, setTransformaciones] = useState<Transformacion[]>([])
+
+  useEffect(() => {
+    const cargarTransformaciones = async () => {
+      try {
+        const respuesta = await fetch('/api/transformaciones')
+        if (!respuesta.ok) {
+          throw new Error(`HTTP error! status: ${respuesta.status}`)
+        }
+        const datos = await respuesta.json()
+        if (datos.success) {
+          setTransformaciones(datos.transformaciones)
+        }
+      } catch (error) {
+        console.error('Error cargando transformaciones:', error)
+        // Si hay error, dejamos el array vacío para mostrar los ejemplos estáticos
+        setTransformaciones([])
+      }
+    }
+    cargarTransformaciones()
+  }, [])
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       {/* Hero Section */}
@@ -103,46 +136,7 @@ export default function RestauracionPage() {
               </div>
             </div>
             
-            <div className="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-3xl p-8">
-              <div className="bg-white rounded-2xl p-6 shadow-lg">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Tipos de Restauración</h3>
-                
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Grietas y Fracturas</h4>
-                      <p className="text-gray-600 text-sm">Reparación estructural completa</p>
-                    </div>
-                    <span className="text-2xl font-bold text-blue-600">$45.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Reconstrucción</h4>
-                      <p className="text-gray-600 text-sm">Partes faltantes recreadas</p>
-                    </div>
-                    <span className="text-2xl font-bold text-blue-600">$85.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Pintura y Color</h4>
-                      <p className="text-gray-600 text-sm">Restauración cromática completa</p>
-                    </div>
-                    <span className="text-2xl font-bold text-blue-600">$65.000</span>
-                  </div>
-                  
-                  <div className="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
-                    <div>
-                      <h4 className="font-bold text-gray-900">Restauración Integral</h4>
-                      <p className="text-gray-600 text-sm">Proceso completo de recuperación</p>
-                    </div>
-                    <span className="text-2xl font-bold text-blue-600">Desde $120.000</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+                      </div>
         </div>
       </section>
 
@@ -162,34 +156,78 @@ export default function RestauracionPage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-2xl shadow-lg overflow-hidden">
-                <div className="grid grid-cols-2">
-                  <div className="aspect-square bg-gradient-to-br from-gray-300 to-gray-400 relative">
-                    <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
-                      ANTES
+            {transformaciones.length > 0 ? (
+              transformaciones.map((transformacion) => (
+                <div key={transformacion.id} className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                  <div className="grid grid-cols-2">
+                    <div className="aspect-square relative">
+                      <img
+                        src={transformacion.beforeImage}
+                        alt="Antes"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                        ANTES
+                      </div>
+                    </div>
+                    <div className="aspect-square relative">
+                      <img
+                        src={transformacion.afterImage}
+                        alt="Después"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
+                        DESPUÉS
+                      </div>
                     </div>
                   </div>
-                  <div className="aspect-square bg-gradient-to-br from-blue-400 to-cyan-400 relative">
-                    <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
-                      DESPUÉS
+                  <div className="p-4">
+                    <h3 className="font-bold text-gray-900 mb-2">{transformacion.title}</h3>
+                    <p className="text-gray-600 text-sm mb-2">{transformacion.description}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-blue-600 font-bold">
+                        ${transformacion.price.toLocaleString()}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {[...Array(transformacion.rating)].map((_, j) => (
+                          <Star key={j} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div className="p-4">
-                  <h3 className="font-bold text-gray-900 mb-2">Plato Colonial #{i}</h3>
-                  <p className="text-gray-600 text-sm mb-2">Reparación de fracturas múltiples</p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-blue-600 font-bold">$95.000</span>
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, j) => (
-                        <Star key={j} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                      ))}
+              ))
+            ) : (
+              // Mostrar ejemplos estáticos si no hay datos
+              [1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                  <div className="grid grid-cols-2">
+                    <div className="aspect-square bg-gradient-to-br from-gray-300 to-gray-400 relative">
+                      <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                        ANTES
+                      </div>
+                    </div>
+                    <div className="aspect-square bg-gradient-to-br from-blue-400 to-cyan-400 relative">
+                      <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded text-xs font-bold">
+                        DESPUÉS
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-gray-900 mb-2">Plato Colonial #{i}</h3>
+                    <p className="text-gray-600 text-sm mb-2">Reparación de fracturas múltiples</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-blue-600 font-bold">$95.000</span>
+                      <div className="flex items-center gap-1">
+                        {[...Array(5)].map((_, j) => (
+                          <Star key={j} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>

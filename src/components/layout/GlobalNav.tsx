@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { useSession, signOut } from 'next-auth/react'
 import { Home, Menu, X, ChevronDown, User, LogOut, Phone, Mail, Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/contexts/ThemeContext'
+import { useAppNotifications } from '@/hooks/useNotifications'
 
 export default function GlobalNav() {
   const { data: session, status } = useSession()
   const { theme, toggleTheme } = useTheme()
+  const { showInfo } = useAppNotifications()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
@@ -32,7 +34,16 @@ export default function GlobalNav() {
   }
 
   const handleSignOut = () => {
-    signOut({ callbackUrl: '/' })
+    showInfo(
+      'Cerrando Sesión',
+      'Tu sesión está siendo cerrada. ¡Gracias por visitarnos!',
+      3000
+    )
+    
+    // Pequeña pausa para que el usuario vea la alerta
+    setTimeout(() => {
+      signOut({ callbackUrl: '/' })
+    }, 1000)
   }
 
   // No renderizar hasta que el componente esté montado para evitar errores de hidratación
@@ -181,12 +192,6 @@ export default function GlobalNav() {
                   >
                     Iniciar Sesión
                   </Link>
-                  <Link 
-                    href="/contacto" 
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-full font-medium hover:shadow-lg transition-all duration-300 hover:scale-105"
-                  >
-                    Personalizar Ahora
-                  </Link>
                 </div>
               )}
 
@@ -266,9 +271,6 @@ export default function GlobalNav() {
                   <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
                     <Link href="/login" className="block text-purple-600 hover:text-purple-700 dark:hover:text-purple-400 font-medium transition-colors">
                       Iniciar Sesión
-                    </Link>
-                    <Link href="/contacto" className="block text-purple-600 hover:text-purple-700 dark:hover:text-purple-400 font-medium transition-colors">
-                      Personalizar Ahora
                     </Link>
                   </div>
                 )}
