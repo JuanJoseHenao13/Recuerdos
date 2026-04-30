@@ -29,10 +29,24 @@ export default function ContactoPage() {
     setLoading(true)
 
     try {
-      // Simular envío de formulario
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      // Crear mensaje para WhatsApp
+      const mensajeWhatsApp = `*Nuevo mensaje de contacto*\n\n` +
+        `*Nombre:* ${formData.nombre}\n` +
+        `*Email:* ${formData.email}\n` +
+        `*Teléfono:* ${formData.telefono}\n` +
+        `*Asunto:* ${formData.asunto}\n` +
+        `*Mensaje:* ${formData.mensaje}`
+
+      // Números de teléfono para WhatsApp (sin + ni espacios)
+      const telefonos = ['3113427617', '3043880186']
       
-      showSuccess('Mensaje Enviado', 'Tu mensaje ha sido enviado exitosamente. Nos pondremos en contacto contigo pronto.')
+      // Enviar mensaje a ambos números
+      telefonos.forEach(telefono => {
+        const urlWhatsApp = `https://wa.me/57${telefono}?text=${encodeURIComponent(mensajeWhatsApp)}`
+        window.open(urlWhatsApp, '_blank')
+      })
+      
+      showSuccess('Abriendo WhatsApp', 'Se está abriendo WhatsApp para enviar tu mensaje a nuestros asesores.')
       
       // Limpiar formulario
       setFormData({
@@ -43,7 +57,7 @@ export default function ContactoPage() {
         mensaje: ''
       })
     } catch (error) {
-      showError('Error al Enviar', 'No se pudo enviar tu mensaje. Por favor, inténtalo de nuevo.')
+      showError('Error al Abrir WhatsApp', 'No se pudo abrir WhatsApp. Por favor, inténtalo de nuevo.')
     } finally {
       setLoading(false)
     }

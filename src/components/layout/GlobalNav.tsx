@@ -71,20 +71,8 @@ export default function GlobalNav() {
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            {/* Logo y botón de volver al inicio */}
+            {/* Logo/Nombre de la empresa */}
             <div className="flex items-center gap-4">
-              <Link 
-                href="/" 
-                className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-full font-medium hover:shadow-lg transition-all duration-300 hover:scale-105 relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                <span className="relative z-10 flex items-center gap-2">
-                  <Home className="w-4 h-4" />
-                  Volver al inicio
-                </span>
-              </Link>
-              
-              {/* Logo/Nombre de la empresa */}
               <div className="hidden sm:block">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-200">Tus Recuerdos</h2>
                 <p className="text-xs text-gray-500 dark:text-gray-400">Cerámica y Arte</p>
@@ -93,6 +81,9 @@ export default function GlobalNav() {
 
             {/* Navegación principal */}
             <nav className="hidden lg:flex items-center gap-8">
+              <Link href="/" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+                Inicio
+              </Link>
               <Link href="/servicios" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
                 Servicios
               </Link>

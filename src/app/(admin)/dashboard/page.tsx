@@ -457,10 +457,10 @@ export default function DashboardPage() {
           </div>
 
           {/* Sección de Blog - Gestión Completa */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
-            <div className="flex justify-between items-center mb-6">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-gray-700 transition-colors duration-300">
+            <div className="flex justify-between items-center mb-8">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white transition-colors duration-300">Gestión del Blog</h2>
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white transition-colors duration-300">Gestión del Blog</h2>
                 <p className="text-sm text-gray-600 dark:text-gray-400 transition-colors duration-300">Administra posts sobre técnicas y consejos de cerámica</p>
               </div>
               <button
@@ -642,52 +642,43 @@ export default function DashboardPage() {
 
             {/* Lista de Posts del Blog */}
             {blogPosts.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {blogPosts.map((post) => (
-                  <div key={post.id} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 transition-colors duration-300">
-                    <div className="flex items-start gap-4">
+                  <div key={post.id} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-6 transition-colors duration-300">
+                    <div className="flex items-start gap-6">
                       {post.imageUrl && (
                         <div className="flex-shrink-0">
                           <img
                             src={post.imageUrl}
                             alt={post.title}
-                            className="w-20 h-20 object-cover rounded-lg"
+                            className="w-24 h-24 object-cover rounded-lg"
                           />
                         </div>
                       )}
                       
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between mb-2">
-                          <div>
-                            <h3 className="font-semibold text-gray-900 dark:text-white transition-colors duration-300">
+                        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-gray-900 dark:text-white text-lg mb-2 transition-colors duration-300">
                               {post.title}
                             </h3>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 transition-colors duration-300">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 transition-colors duration-300">
                               {post.excerpt}
                             </p>
-                          </div>
-                          <div className="flex items-center gap-2 ml-4">
-                            {post.featured && (
-                              <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400 text-xs font-medium rounded transition-colors duration-300">
-                                Destacado
+                            
+                            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-500 transition-colors duration-300">
+                              <div className="flex items-center gap-1">
+                                <User className="w-3 h-3" />
+                                <span>{post.author.name}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
+                              </div>
+                              <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs font-medium rounded transition-colors duration-300">
+                                {post.category}
                               </span>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-500 transition-colors duration-300">
-                            <div className="flex items-center gap-1">
-                              <User className="w-3 h-3" />
-                              <span>{post.author.name}</span>
                             </div>
-                            <div className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3" />
-                              <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
-                            </div>
-                            <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs font-medium rounded transition-colors duration-300">
-                              {post.category}
-                            </span>
                           </div>
                           
                           <div className="flex gap-2">

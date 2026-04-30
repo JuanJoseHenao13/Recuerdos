@@ -67,11 +67,7 @@ export default function TestimonialsSection() {
               key={testimonial.id}
               className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 p-6"
             >
-              {/* Quote Icon */}
-              <div className={`absolute top-4 right-4 w-8 h-8 rounded-full bg-gradient-to-br ${testimonial.gradient} flex items-center justify-center opacity-10 group-hover:opacity-20 transition-opacity`}>
-                <Quote className="w-4 h-4 text-white" />
-              </div>
-
+              
               {/* Rating */}
               <div className="flex gap-1 mb-4">
                 {[...Array(testimonial.rating)].map((_, i) => (

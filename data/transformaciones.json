@@ -8,5 +8,15 @@
     "afterImage": "/transformaciones/after-1777512980608.jpg",
     "rating": 5,
     "createdAt": "2026-04-30T01:36:25.198Z"
+  },
+  {
+    "id": "1777526904773",
+    "title": "prueba2",
+    "description": "esta es la prueba2",
+    "price": 150000,
+    "beforeImage": "/transformaciones/before-1777526846361.png",
+    "afterImage": "/transformaciones/after-1777526890909.png",
+    "rating": 5,
+    "createdAt": "2026-04-30T05:28:24.773Z"
   }
 ]
