@@ -5,7 +5,6 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { useAppNotifications } from '@/hooks/useNotifications'
 import { Users, Package, Image as ImageIcon, TrendingUp, AlertCircle, CheckCircle, Clock, Moon, Sun, Edit3, Plus, Trash2, Calendar, User, Heart, MessageCircle, X, Upload, Save, Edit } from 'lucide-react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 
 interface DashboardStats {
   usuarios: {

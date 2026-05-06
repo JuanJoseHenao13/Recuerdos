@@ -4,6 +4,12 @@ import { NextResponse } from 'next/server'
 
 export default auth((req) => {
   const { nextUrl, auth: session } = req
+  
+  // Si es una ruta de API, dejar pasar sin procesar
+  if (nextUrl.pathname.startsWith('/api/')) {
+    return NextResponse.next()
+  }
+  
   const isLoggedIn = !!session?.user
 
   const isAdminRoute  = nextUrl.pathname.startsWith('/(admin)') ||
